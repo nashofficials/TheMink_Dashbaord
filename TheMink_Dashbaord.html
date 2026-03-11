@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mink — CEO Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js">
+// ── HEATMAPS ─────────────────────────────────────────────────
+function heatColor(v,max){
+  if(v===0)return'#f0ebe2';
+  var t=v/max;
+  if(t>.7)return'rgba(184,110,0,0.85)';
+  if(t>.4)return'rgba(184,110,0,0.5)';
+  return'rgba(184,110,0,0.2)';
+}
+function buildHeatmap(id,rowLabels,colLabels,data){
+  var allV=data.flatMap(function(r){return r.vals;}),max=Math.max.apply(null,allV);
+  var h='<table class="heat-tbl"><thead><tr><th></th>';
+  colLabels.forEach(function(c){h+='<th>'+c+'</th>';});
+  h+='</tr></thead><tbody>';
+  data.forEach(function(r){
+    h+='<tr><td class="row-label">'+r.name+'</td>';
+    r.vals.forEach(function(v){
+      var bg=heatColor(v,max);
+      h+='<td style="background:'+bg+';color:'+(v/max>.5?'#fff':'#4a4540')+';text-align:center;font-size:9px;padding:4px 2px;">'+v+'</td>';
+    });
+    h+='</tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById(id).innerHTML=h;
+}
+
+buildHeatmap('brand-heatmap',
+  ['Fraganote','Bla Bli Blu','LA French','IKYK','Okami','BB'],
+  ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan'],
+  [
+    {name:'Fraganote', vals:[0,0,0.54,2.05,2.56,4.28,4.36,6.44,10.2,14.4]},
+    {name:'Bla Bli Blu',vals:[0,0,0,0,0,3.17,2.78,3.24,7.71,10.68]},
+    {name:'LA French', vals:[0,0.24,1.37,1.11,0.68,0.98,0.65,1.43,1.81,1.83]},
+    {name:'IKYK',      vals:[0,0,0,0,0,0,0,0.38,0.82,2.01]},
+    {name:'Okami',     vals:[0,0.41,0.88,0.55,0.49,0.62,0.55,0.49,0.95,0.74]},
+    {name:'BB',        vals:[0,0.48,0.62,0.55,0.55,0.48,0.48,0.62,0.98,0.88]}
+  ]
+);
+
+buildHeatmap('store-heatmap',
+  ['EBO Varanasi','EBO Bhilai','EBO Ghaziabad','G Sq Solan','Viviana Mumbai','Acropolis Kolkata'],
+  ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan'],
+  [
+    {name:'EBO Varanasi',        vals:[0,0.2,0.8,0.9,1.1,2.8,2.1,4.2,7.9,10.0]},
+    {name:'EBO Bhilai',          vals:[0,0.5,1.2,0.8,0.7,2.1,1.5,2.2,4.2,4.2]},
+    {name:'EBO Ghaziabad',       vals:[0,0.4,1.0,0.7,0.6,1.8,1.3,2.0,3.8,4.4]},
+    {name:'G Sq Solan',          vals:[0,0.3,0.7,0.6,0.5,1.0,0.8,1.1,1.7,1.7]},
+    {name:'Viviana Mumbai',      vals:[0,0.2,0.5,0.4,0.4,0.7,0.6,0.8,1.4,1.4]},
+    {name:'Acropolis Kolkata',   vals:[0,0.2,0.5,0.4,0.3,0.7,0.5,0.8,1.4,1.4]}
+  ]
+);
+
+</script>
+<script>
+
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f5f0e8;--cream2:#ede8df;--cream3:#e8e0d4;
+  --white:#ffffff;--red:#e8354a;--red-pale:#fdf0f2;
+  --ink:#1a1a1a;--text:#2e2e2e;--muted:#7a7468;--muted2:#a09890;
+  --border:#ddd8ce;--border2:#ccc6ba;
+  --green:#2d6a4f;--green-lt:#e8f5ee;
+  --amber:#b86e00;--amber-lt:#fef3e2;
+  --blue:#1a4f72;--blue-lt:#e8f0f8;
+  --sh:0 1px 6px rgba(0,0,0,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Jost',sans-serif;background:var(--cream);color:var(--ink);}
+.header{background:var(--white);border-bottom:1px solid var(--border);padding:13px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 1px 8px rgba(0,0,0,.05);}
+.logo{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;color:var(--red);letter-spacing:3px;text-transform:uppercase;line-height:1;}
+.logo span{display:block;font-family:'Jost',sans-serif;font-size:9px;font-weight:400;letter-spacing:3px;color:var(--muted);margin-top:3px;text-transform:uppercase;}
+.pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.pill{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;padding:5px 13px;border:1px solid var(--border);border-radius:3px;color:var(--muted);background:var(--cream);}
+.pill.live{background:var(--green-lt);color:var(--green);border-color:#a8d4b8;}
+.tabs{background:var(--white);border-bottom:2px solid var(--border);padding:0 32px;display:flex;position:sticky;top:57px;z-index:199;overflow-x:auto;}
+.tab{font-size:10px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;padding:13px 20px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .18s;white-space:nowrap;user-select:none;}
+.tab.active{color:var(--red);border-bottom-color:var(--red);}
+.tab:hover:not(.active){color:var(--ink);}
+.page{display:none;padding:26px 32px 60px;}
+.page.active{display:block;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+@media(max-width:900px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:19px 21px 21px;position:relative;overflow:hidden;box-shadow:var(--sh);}
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+.kpi.gold::after{background:var(--amber);}.kpi.green::after{background:var(--green);}.kpi.blue::after{background:var(--blue);}.kpi.red::after{background:var(--red);}
+.kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:2.5px;color:var(--muted);margin-bottom:9px;font-weight:500;}
+.kpi-value{font-family:'Cormorant Garamond',serif;font-size:33px;font-weight:700;color:var(--ink);line-height:1;}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5;}
+.kpi-tag{display:inline-flex;align-items:center;font-size:10px;font-weight:500;padding:3px 10px;border-radius:20px;margin-top:8px;}
+.tag-up{background:var(--green-lt);color:var(--green);}.tag-r{background:var(--red-pale);color:var(--red);}.tag-n{background:var(--cream2);color:var(--muted);}
+.sec{font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:0 0 14px;display:flex;align-items:center;gap:14px;}
+.sec::after{content:'';flex:1;height:1px;background:var(--border);}
+.mt{margin-top:22px;}
+.card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:20px 22px;box-shadow:var(--sh);}
+.card-title{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--ink);margin-bottom:2px;}
+.card-meta{font-size:10px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px;}
+.mb{margin-bottom:18px;}
+@media(max-width:820px){.g2,.g3{grid-template-columns:1fr;}}
+.ch160{position:relative;height:160px;}.ch200{position:relative;height:200px;}.ch230{position:relative;height:230px;}.ch260{position:relative;height:260px;}.ch280{position:relative;height:280px;}.ch320{position:relative;height:320px;}
+.br{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.bl{font-size:11px;color:var(--text);flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bt{flex:1;height:7px;background:var(--cream2);border-radius:4px;overflow:hidden;}
+.bf{height:100%;border-radius:4px;}
+.bv{font-size:11px;color:var(--muted);flex-shrink:0;text-align:right;min-width:52px;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:9px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:500;white-space:nowrap;}
+.tbl td{padding:8px 10px;font-size:12px;border-bottom:1px solid #f0ebe2;vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tr{text-align:right;}.num{font-variant-numeric:tabular-nums;}
+.badge{display:inline-block;font-size:9px;padding:2px 9px;border-radius:3px;font-weight:500;border:1px solid;}
+.b-gold{background:var(--amber-lt);color:var(--amber);border-color:#e8c870;}.b-green{background:var(--green-lt);color:var(--green);border-color:#a8d4b8;}.b-blue{background:var(--blue-lt);color:var(--blue);border-color:#a8c8e0;}.b-red{background:var(--red-pale);color:var(--red);border-color:#f5b0ba;}.b-neu{background:var(--cream2);color:var(--muted);border-color:var(--border2);}
+.alert{background:#fffbf0;border:1px solid #e0d050;border-radius:6px;padding:11px 15px;font-size:11px;color:#6a5000;line-height:1.6;margin-top:14px;}
+.metric-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px;}
+@media(max-width:900px){.metric-strip{grid-template-columns:repeat(3,1fr);}}
+.ms-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px 18px;text-align:center;box-shadow:var(--sh);}
+.ms-val{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--ink);line-height:1;}
+.ms-sub{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-top:5px;line-height:1.4;}
+.battery-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px;}
+@media(max-width:900px){.battery-grid{grid-template-columns:repeat(3,1fr);}}
+.battery-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px 14px;box-shadow:var(--sh);}
+.bat-name{font-size:11px;font-weight:500;color:var(--ink);margin-bottom:10px;}
+.bat-track{height:10px;background:var(--cream2);border-radius:6px;overflow:hidden;margin-bottom:8px;}
+.bat-fill{height:100%;border-radius:6px;}
+.bat-row{display:flex;justify-content:space-between;align-items:center;}
+.bat-pct{font-size:12px;font-weight:600;}
+.bat-units{font-size:10px;color:var(--muted);}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0ebe2;}
+.srow:last-child{border-bottom:none;}
+.sname{font-size:11.5px;color:var(--text);flex:1;padding-right:10px;}
+.upill{font-size:10px;font-weight:500;padding:2px 10px;border-radius:3px;border:1px solid;white-space:nowrap;}
+.p-red{background:var(--red-pale);color:var(--red);border-color:#f5b0ba;}.p-amb{background:var(--amber-lt);color:var(--amber);border-color:#e8c870;}
+
+/* STAT WIDGETS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+@media(max-width:820px){.stat-grid{grid-template-columns:1fr 1fr;}}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:18px 20px;box-shadow:var(--sh);}
+.stat-label{font-size:9px;text-transform:uppercase;letter-spacing:2.5px;color:var(--muted);margin-bottom:8px;font-weight:500;}
+.stat-big{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;line-height:1;color:var(--ink);}
+.stat-unit{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px;}
+.stat-desc{font-size:11px;color:var(--text);margin-top:8px;line-height:1.6;}
+.stat-accent{color:var(--amber);font-weight:600;}
+
+/* GOAL BAR */
+.goal-label{font-size:9px;text-transform:uppercase;letter-spacing:2.5px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+.goal-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.goal-name{font-size:12px;color:var(--text);}
+.goal-pct{font-size:12px;font-weight:600;}
+.goal-track{height:10px;background:var(--cream2);border-radius:6px;overflow:hidden;margin-bottom:16px;}
+.goal-fill{height:100%;border-radius:6px;}
+.goal-milestones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.milestone{font-size:10px;padding:3px 11px;border-radius:20px;border:1px solid;font-weight:500;}
+.m-done{background:var(--green-lt);color:var(--green);border-color:#a8d4b8;}
+.m-next{background:var(--amber-lt);color:var(--amber);border-color:#e8c870;}
+.m-far{background:var(--cream2);color:var(--muted2);border-color:var(--border2);}
+
+/* DOS WIDGET */
+.dos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+@media(max-width:820px){.dos-grid{grid-template-columns:repeat(2,1fr);}}
+.dos-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px 16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden;}
+.dos-brand{font-size:10px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.dos-days{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:700;line-height:1;color:var(--ink);}
+.dos-sub{font-size:10px;color:var(--muted);margin-top:4px;}
+.dos-bar{position:absolute;bottom:0;left:0;right:0;height:4px;}
+.dos-fill{height:100%;}
+
+/* BRAND PROFILES */
+.brand-profiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px;}
+@media(max-width:1000px){.brand-profiles{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.brand-profiles{grid-template-columns:repeat(2,1fr);}}
+.bp-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:18px 16px;box-shadow:var(--sh);position:relative;overflow:hidden;}
+.bp-accent{position:absolute;top:0;left:0;right:0;height:4px;}
+.bp-name{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;margin-top:8px;margin-bottom:3px;}
+.bp-stats{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.bp-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;}
+.bp-key{color:var(--muted);}
+.bp-val{font-weight:500;color:var(--ink);}
+.bp-divider{border:none;border-top:1px solid var(--border);margin:10px 0;}
+.bp-product{font-size:10px;color:var(--muted);margin-bottom:2px;}
+.bp-pname{font-size:11px;color:var(--text);font-weight:500;}
+
+/* STORE CARDS */
+.store-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
+@media(max-width:1000px){.store-cards{grid-template-columns:repeat(2,1fr);}}
+.sc-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:17px;box-shadow:var(--sh);}
+.sc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px;}
+.sc-name{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;line-height:1.3;}
+.sc-zone-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.sc-city{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;}
+.sc-rev{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+.sc-meta{font-size:10px;color:var(--muted);margin-bottom:10px;}
+.sc-bar-track{height:5px;background:var(--cream2);border-radius:3px;overflow:hidden;margin-bottom:8px;}
+.sc-bar-fill{height:100%;border-radius:3px;}
+.sc-stats{display:flex;justify-content:space-between;}
+.sc-stat{text-align:center;}
+.sc-stat-val{font-size:12px;font-weight:600;color:var(--ink);}
+.sc-stat-lbl{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+
+/* HEATMAP */
+.heatmap-wrap{overflow-x:auto;}
+.heatmap{border-collapse:collapse;width:100%;min-width:500px;}
+.heatmap th{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:5px 8px;font-weight:500;text-align:center;}
+.heatmap th.row-h{text-align:left;}
+.heatmap td{padding:5px 6px;font-size:10px;text-align:center;font-variant-numeric:tabular-nums;border-radius:3px;font-weight:500;}
+.heatmap .row-label{font-size:10.5px;color:var(--text);text-align:left;padding-left:0;font-weight:500;white-space:nowrap;}
+
+/* INDIA MAP */
+.india-map-inner{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;}
+.zone-block{margin-bottom:18px;}
+.zone-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.zone-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.zone-rev{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:4px;}
+.zone-stores{font-size:10px;color:var(--muted);margin-bottom:6px;}
+.zone-list{font-size:10.5px;color:var(--text);line-height:1.9;}
+
+/* INSIGHTS */
+.insights{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+@media(max-width:700px){.insights{grid-template-columns:1fr;}}
+.insight{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:3px 1fr;gap:14px;box-shadow:var(--sh);}
+.ibar{border-radius:3px;}
+.i-title{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:600;margin-bottom:4px;}
+.i-text{font-size:11px;color:var(--text);line-height:1.7;}
+.i-text strong{color:var(--ink);font-weight:600;}
+
+.fa-r{font-size:10px;font-weight:500;padding:2px 9px;border-radius:3px;border:1px solid;background:var(--red-pale);color:var(--red);border-color:#f5b0ba;}
+.fa-a{font-size:10px;font-weight:500;padding:2px 9px;border-radius:3px;border:1px solid;background:var(--amber-lt);color:var(--amber);border-color:#e8c870;}
+.fa-b{font-size:10px;font-weight:500;padding:2px 9px;border-radius:3px;border:1px solid;background:var(--blue-lt);color:var(--blue);border-color:#a8c8e0;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">The Mink <span>Sales &amp; Inventory Dashboard</span></div>
+  <div class="pills">
+    <div class="pill">Apr 2025 — Jan 2026</div>
+    <div class="pill live">17 Active · 15 Locations · 3 Zones</div>
+    <div class="pill" style="background:rgba(184,110,0,0.15);color:var(--amber);border:1px solid var(--amber);">All Scents · Perfume Channel Only</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active"  onclick="show('overview',this)">Overview</div>
+  <div class="tab"         onclick="show('brands',this)">Brand Profiles</div>
+  <div class="tab"         onclick="show('sales',this)">Sales Analysis</div>
+  <div class="tab"         onclick="show('stores',this)">Stores &amp; Zones</div>
+  <div class="tab"         onclick="show('inventory',this)">Inventory</div>
+  <div class="tab"         onclick="show('signals',this)">Signals</div>
+</div>
+
+<!-- ══ OVERVIEW ══ -->
+<div class="page active" id="page-overview">
+  <div class="kpi-row">
+    <div class="kpi gold"><div class="kpi-label">Total Revenue</div><div class="kpi-value">₹1.08Cr</div><div class="kpi-sub">₹1,07,81,740 · 10 months</div><div class="kpi-tag tag-up">+748% Apr → Jan</div></div>
+    <div class="kpi green"><div class="kpi-label">Units Sold</div><div class="kpi-value">14,550</div><div class="kpi-sub">Jan peak: 3,884 units</div><div class="kpi-tag tag-up">Best ever month</div></div>
+    <div class="kpi blue"><div class="kpi-label">Orders</div><div class="kpi-value">7,166</div><div class="kpi-sub">₹1,505 order-level AOV · all channels</div><div class="kpi-tag tag-n">Jan: 1,967 orders</div></div>
+    <div class="kpi red"><div class="kpi-label">SKUs at Risk</div><div class="kpi-value">22</div><div class="kpi-sub">12 critical · 10 low stock</div><div class="kpi-tag tag-r">Reorder required</div></div>
+  </div>
+
+  <div class="sec">Business at a Glance</div>
+  <div class="metric-strip">
+    <div class="ms-card"><div class="ms-val">₹30.5L</div><div class="ms-sub">Jan Revenue Peak</div></div>
+    <div class="ms-card"><div class="ms-val">10</div><div class="ms-sub">Active Brands</div></div>
+    <div class="ms-card"><div class="ms-val">₹2.25Cr</div><div class="ms-sub">Total Stock Value</div></div>
+    <div class="ms-card"><div class="ms-val">27</div><div class="ms-sub">Store Locations</div></div>
+    <div class="ms-card"><div class="ms-val">₹1,789</div><div class="ms-sub">Peak Avg Order (Sep)</div></div>
+  </div>
+
+  <div class="sec">Revenue Growth — Waterfall</div>
+  <div class="card mb">
+    <div class="card-title">Monthly Revenue — Waterfall (₹ Lakhs)</div>
+    <div class="card-meta">Bars float from previous month · <span style="color:#2d6a4f">■</span> Growth &nbsp;·&nbsp; <span style="color:#e8354a">■</span> Decline &nbsp;·&nbsp; <span style="color:#b86e00">■</span> Peak (Dec–Jan)</div>
+    <div style="position:relative;height:440px;"><canvas id="c-waterfall"></canvas></div>
+  </div>
+
+  <div class="sec">Brand Mix &amp; AOV</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Revenue by Brand</div>
+      <div class="card-meta">Share of ₹1.08Cr total</div>
+      <div class="ch230"><canvas id="c-brand-donut"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Average Order Value by Month (₹)</div>
+      <div class="card-meta">Order-level AOV · excludes zero-value rows</div>
+      <div class="ch230"><canvas id="c-aov"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec">CEO Insights</div>
+  <div class="insights">
+    <div class="insight"><div class="ibar" style="background:var(--green)"></div><div><div class="i-title">4 consecutive months of growth — no dip since Sep</div><div class="i-text">Sep→Jan generated <strong>₹86.3L — 80% of all revenue</strong> in just 5 months. The business is in full acceleration.</div></div></div>
+    <div class="insight"><div class="ibar" style="background:var(--amber)"></div><div><div class="i-title">Fraganote + Bla Bli Blu = 67% of all revenue</div><div class="i-text">Fraganote leads revenue at <strong>₹44.8L</strong>. Bla Bli Blu leads volume at <strong>4,617 units</strong>. Heavy concentration — risk and opportunity.</div></div></div>
+    <div class="insight"><div class="ibar" style="background:var(--blue)"></div><div><div class="i-title">3 EBO stores = 58% of total revenue</div><div class="i-text">Varanasi (₹30L) + Bhilai (₹17.2L) + Ghaziabad (₹15L) = <strong>₹62.2L</strong>. EBO format massively outperforms mall kiosks per store.</div></div></div>
+    <div class="insight"><div class="ibar" style="background:var(--red)"></div><div><div class="i-title">BB brand: 28 days from stockout at Jan velocity</div><div class="i-text">BB generated <strong>₹7.2L</strong> but has only <strong>11 units</strong> left. At 0.4 units/day, stock runs out in ~28 days. Critical action needed.</div></div></div>
+  </div>
+</div>
+
+<!-- ══ BRAND PROFILES ══ -->
+<div class="page" id="page-brands">
+  <div class="sec">Brand Profile Cards</div>
+  <!-- KEY: Revenue % = brand's share of total ₹1.08Cr | Units in stock = closing stock from inventory file | Days of stock = stock units ÷ (Jan units sold ÷ 31 days) -->
+  <div class="brand-profiles">
+    <div class="bp-card"><div class="bp-accent" style="background:var(--amber)"></div><div class="bp-name">Fraganote</div><span class="badge b-gold">Market Leader</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹44.83L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">41.6%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">4,484</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val">5,857</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--green)">127 days</span></div></div><hr class="bp-divider"><div class="bp-product">Top Product</div><div class="bp-pname">Persian Oud 50ML — ₹4.21L</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:var(--green)"></div><div class="bp-name">Bla Bli Blu</div><span class="badge b-green">Volume Leader</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹27.59L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">25.6%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">4,617</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val">5,145</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--green)">91 days</span></div></div><hr class="bp-divider"><div class="bp-product">Top Product</div><div class="bp-pname">BBB Old Money 100ML — ₹3.63L</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:var(--blue)"></div><div class="bp-name">LA French</div><span class="badge b-blue">Strong</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹10.10L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">9.4%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">2,343</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val">3,191</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--green)">233 days</span></div></div><hr class="bp-divider"><div class="bp-product">Top Product · Note: "LA French" &amp; "La French" merged</div><div class="bp-pname">Luxure Oud 100ML — ₹1.94L</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:#7a5200"></div><div class="bp-name">Okami</div><span class="badge b-gold">Growing</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹7.92L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">7.3%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">838</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val">231</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--green)">102 days</span></div></div><hr class="bp-divider"><div class="bp-product">Top Product · Note: "Okami" &amp; "OKAMI" merged</div><div class="bp-pname">UMI 1599 — ₹2.22L</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:var(--red)"></div><div class="bp-name">BB</div><span class="badge b-red">Stock Crisis</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹7.16L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">6.6%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">1,356</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val" style="color:var(--red)">11</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--red)">28 days</span></div></div><hr class="bp-divider"><div class="bp-product">Top Product</div><div class="bp-pname">BB Gift Set (PP) — ₹2.97L</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:#6a3070"></div><div class="bp-name">Lunaer</div><span class="badge b-neu">Stalled</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹4.14L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">3.8%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">483</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val" style="color:var(--red)">Not in inventory</span></div><div class="bp-row"><span class="bp-key">Jan sales</span><span class="bp-val" style="color:var(--red)">₹0 — stopped</span></div></div><hr class="bp-divider"><div class="bp-product">Peak Jun ₹2.08L · Zero Dec &amp; Jan sales</div><div class="bp-pname">Review: pricing / placement / exit</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:#c0392b"></div><div class="bp-name">IKYK</div><span class="badge b-blue">Rising Fast</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹4.14L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">3.8%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">423</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val">1,049</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--green)">159 days</span></div></div><hr class="bp-divider"><div class="bp-product">Launched Nov · Jan = ₹2.01L</div><div class="bp-pname">Fastest brand ramp in portfolio</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:#888"></div><div class="bp-name">Mad Nose</div><span class="badge b-red">Overstocked</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹1.42L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">1.3%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">97</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val">608</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--muted)">942 days</span></div></div><hr class="bp-divider"><div class="bp-product">2.5 years of stock at current velocity</div><div class="bp-pname">Run promotions to reduce overstock</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:var(--muted2)"></div><div class="bp-name">Aureia</div><span class="badge b-neu">Minimal</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹0.25L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">0.2%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">10</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val">251</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--muted)">778 days</span></div></div><hr class="bp-divider"><div class="bp-product">Very early stage — minimal traction</div><div class="bp-pname">Needs a dedicated push strategy</div></div>
+
+    <div class="bp-card"><div class="bp-accent" style="background:#4a8a6a"></div><div class="bp-name">NASO</div><span class="badge b-red">Critical</span><div class="bp-stats"><div class="bp-row"><span class="bp-key">Revenue</span><span class="bp-val">₹0.27L</span></div><div class="bp-row"><span class="bp-key">Revenue % of total</span><span class="bp-val">0.3%</span></div><div class="bp-row"><span class="bp-key">Units sold</span><span class="bp-val">6</span></div><div class="bp-row"><span class="bp-key">Units in stock now</span><span class="bp-val" style="color:var(--red)">11</span></div><div class="bp-row"><span class="bp-key">Days of stock left</span><span class="bp-val" style="color:var(--amber)">57 days</span></div></div><hr class="bp-divider"><div class="bp-product">Low demand + low stock</div><div class="bp-pname">Review strategy before restocking</div></div>
+  </div>
+
+  <div class="sec">Brand Radar — 5 Dimensions</div>
+  <div class="g2 mb">
+    
+    </div>
+    <div class="card">
+      <div class="card-title">Brand Revenue Trend — Oct to Jan</div>
+      <div class="card-meta">Monthly ₹L per brand · last 4 months · see who is growing vs declining</div>
+      <div style="position:relative;height:300px;"><canvas id="c-brand-trend"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Stock vs Days Remaining</div>
+      <div class="card-meta" style="margin-bottom:10px">Closing stock units · Days at Jan velocity · colour = urgency</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;padding-bottom:5px;border-bottom:1px solid #eee;font-family:Jost;font-size:9px;color:#a09890;letter-spacing:1px;text-transform:uppercase;">
+          <span>Brand</span><span>Stock bar</span><span style="text-align:right">Units</span><span style="text-align:right">Days left</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">Fraganote</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:100%;background:#2d6a4f;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">5,857</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#2d6a4f;font-weight:600">127 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">Bla Bli Blu</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:87.8%;background:#2d6a4f;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">5,145</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#2d6a4f;font-weight:600">91 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">LA French</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:54.5%;background:#1a4f72;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">3,191</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#2d6a4f;font-weight:600">265 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">IKYK</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:17.9%;background:#1a4f72;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">1,049</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#2d6a4f;font-weight:600">159 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">Mad Nose</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:10.4%;background:#9e9890;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">608</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#9e9890;font-weight:600">942 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">Aureia</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:4.3%;background:#9e9890;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">251</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#9e9890;font-weight:600">778 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">Okami</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:3.9%;background:#b86e00;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">231</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#b86e00;font-weight:600">102 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;background:#fff5f5;border-radius:4px;padding:3px 4px;">
+          <span style="font-family:Jost;font-size:10px;color:#e8354a;font-weight:700">BB ⚠</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:2%;background:#e8354a;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#e8354a;font-weight:700">11</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#e8354a;font-weight:700">28 days</span>
+        </div>
+        <div style="display:grid;grid-template-columns:88px 1fr 52px 64px;gap:6px;align-items:center;">
+          <span style="font-family:Jost;font-size:10px;color:#4a4540">NASO</span>
+          <div style="background:#e8e2d8;border-radius:3px;height:7px;"><div style="width:2%;background:#b86e00;height:7px;border-radius:3px;"></div></div>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#4a4540">11</span>
+          <span style="font-family:Jost;font-size:10px;text-align:right;color:#b86e00;font-weight:600">57 days</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SALES ANALYSIS ══ -->
+<div class="page" id="page-sales">
+  <div class="kpi-row">
+    <div class="kpi gold"><div class="kpi-label">Top Month</div><div class="kpi-value">January</div><div class="kpi-sub">₹30.53L · 1,967 orders</div></div>
+    <div class="kpi green"><div class="kpi-label">Top Product</div><div class="kpi-value">Persian Oud</div><div class="kpi-sub">₹4.21L · 421 units</div></div>
+    <div class="kpi blue"><div class="kpi-label">Peak AOV</div><div class="kpi-value">₹1,789</div><div class="kpi-sub">September 2025</div></div>
+    <div class="kpi red"><div class="kpi-label">Top Rep</div><div class="kpi-value">Vikas</div><div class="kpi-sub">₹25.27L revenue</div></div>
+  </div>
+
+  <div class="sec">Top Products — Revenue vs Units (Side by Side)</div>
+  <div class="card mb">
+    <div class="card-title">Top 12 Products by Revenue</div>
+    <div class="card-meta">Hover for units sold · Ordered highest to lowest revenue</div>
+    <div style="position:relative;height:420px;"><canvas id="c-prodcompare"></canvas></div>
+  </div>
+
+  <div class="sec">Brand Revenue Heatmaps</div>
+  <div class="g2 mb">
+    <div class="card">
+      <div class="card-title">Brand × Month Revenue Heatmap (₹L)</div>
+      <div class="card-meta">Darker amber = stronger performance</div>
+      <div class="heatmap-wrap" id="brand-heatmap"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Store × Month Revenue Heatmap (₹L)</div>
+      <div class="card-meta">Top 6 stores · All 10 months</div>
+      <div class="heatmap-wrap" id="store-heatmap"></div>
+    </div>
+  </div>
+
+  <div class="sec">Monthly Trends &amp; Team</div>
+  <div class="g2 mb">
+    <div class="card">
+      <div class="card-title">Monthly Revenue — Brand Stacked</div>
+      <div class="card-meta">Fraganote · Bla Bli Blu · LA French · Others</div>
+      <div class="ch230"><canvas id="c-stacked"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Monthly Orders &amp; Revenue (Dual Axis)</div>
+      <div class="card-meta">Orders = bars · Revenue = line</div>
+      <div class="ch230"><canvas id="c-dual"></canvas></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Top 6 Stores by Revenue</div>
+      <div class="card-meta">Cumulative Apr–Jan · EBO &amp; kiosk locations</div>
+      <div class="ch260"><canvas id="c-team"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top 10 Products by Revenue</div>
+      <div class="card-meta">Cumulative Apr–Jan</div>
+      <div class="ch260"><canvas id="c-prod-rev"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STORES & ZONES ══ -->
+<div class="page" id="page-stores">
+  <div class="kpi-row">
+    <div class="kpi gold"><div class="kpi-label">Selling Points</div><div class="kpi-value">27</div><div class="kpi-sub">17 active · across 15 physical locations</div></div>
+    <div class="kpi green"><div class="kpi-label">Top Store</div><div class="kpi-value">₹30.0L</div><div class="kpi-sub">EBO Varanasi · 1,693 orders</div></div>
+    <div class="kpi blue"><div class="kpi-label">North Zone</div><div class="kpi-value">58.8%</div><div class="kpi-sub">₹63.4L of total revenue</div></div>
+    <div class="kpi red"><div class="kpi-label">Active Channels</div><div class="kpi-value">17</div><div class="kpi-sub">Stores with recorded sales</div></div>
+  </div>
+
+  <div class="sec">India Store Map</div>
+  <div class="card mb">
+    <div class="card-title" style="margin-bottom:2px">Store Footprint — India</div>
+    <div class="card-meta" style="margin-bottom:20px">17 active stores across 3 zones · Revenue shown per location</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+
+      <!-- NORTH -->
+      <div style="border:1.5px solid #e8d8b8;border-radius:10px;overflow:hidden;">
+        <div style="background:#b86e00;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:Jost;font-size:11px;font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase;">North Zone</span>
+          <span style="font-family:Jost;font-size:11px;color:#ffe0a0;">58.8%</span>
+        </div>
+        <div style="background:#fdf9f2;padding:10px 16px 4px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#2a2520;">₹63.4L</div>
+          <div style="font-family:Jost;font-size:10px;color:#9e9890;margin-bottom:12px;">14 stores · 4,476 orders · top 6 shown</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #f0e8d8;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">EBO Varanasi</span>
+              <span style="font-family:Jost;font-size:10px;color:#b86e00;">₹30.0L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #f0e8d8;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">EBO Ghaziabad</span>
+              <span style="font-family:Jost;font-size:10px;color:#b86e00;">₹15.0L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #f0e8d8;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">G Square · Solan</span>
+              <span style="font-family:Jost;font-size:10px;color:#b86e00;">₹8.4L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #f0e8d8;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;">Mall of Faridabad</span>
+              <span style="font-family:Jost;font-size:10px;color:#b86e00;">₹3.7L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #f0e8d8;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;">Logix Mall · Noida</span>
+              <span style="font-family:Jost;font-size:10px;color:#b86e00;">₹3.5L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #f0e8d8;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;">MGF Mall · Gurgaon</span>
+              <span style="font-family:Jost;font-size:10px;color:#b86e00;">₹3.1L</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- EAST -->
+      <div style="border:1.5px solid #b8d8c4;border-radius:10px;overflow:hidden;">
+        <div style="background:#2d6a4f;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:Jost;font-size:11px;font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase;">East Zone</span>
+          <span style="font-family:Jost;font-size:11px;color:#a8e0c0;">27.4%</span>
+        </div>
+        <div style="background:#f8fcf9;padding:10px 16px 4px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#2a2520;">₹29.6L</div>
+          <div style="font-family:Jost;font-size:10px;color:#9e9890;margin-bottom:12px;">7 stores · 2,525 orders</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #d8ede4;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">EBO TI Bhilai</span>
+              <span style="font-family:Jost;font-size:10px;color:#2d6a4f;">₹17.2L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #d8ede4;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">Acropolis · Kolkata</span>
+              <span style="font-family:Jost;font-size:10px;color:#2d6a4f;">₹6.2L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #d8ede4;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">Avani Mall · Kolkata</span>
+              <span style="font-family:Jost;font-size:10px;color:#2d6a4f;">₹3.7L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #d8ede4;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;">Mani Square · Kolkata</span>
+              <span style="font-family:Jost;font-size:10px;color:#2d6a4f;">₹2.5L</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- WEST -->
+      <div style="border:1.5px solid #b8cedd;border-radius:10px;overflow:hidden;">
+        <div style="background:#1a4f72;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:Jost;font-size:11px;font-weight:700;letter-spacing:2px;color:#fff;text-transform:uppercase;">West Zone</span>
+          <span style="font-family:Jost;font-size:11px;color:#a0c8e8;">8.1%</span>
+        </div>
+        <div style="background:#f5f8fc;padding:10px 16px 4px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:#2a2520;">₹8.7L</div>
+          <div style="font-family:Jost;font-size:10px;color:#9e9890;margin-bottom:12px;">2 stores · 606 orders</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #d0e0ec;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">Viviana Mall · Mumbai</span>
+              <span style="font-family:Jost;font-size:10px;color:#1a4f72;">₹6.4L</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;background:#fff;border-radius:6px;border:1px solid #d0e0ec;">
+              <span style="font-family:Jost;font-size:10px;color:#4a4540;font-weight:600;">Capital Mall · Mumbai</span>
+              <span style="font-family:Jost;font-size:10px;color:#1a4f72;">₹2.3L</span>
+            </div>
+          </div>
+          <div style="background:#e8f0f8;border-radius:8px;padding:12px;margin-bottom:12px;">
+            <div style="font-family:Jost;font-size:10px;color:#1a4f72;font-weight:600;margin-bottom:4px;">Expansion opportunity</div>
+            <div style="font-family:Jost;font-size:10px;color:#4a6880;line-height:1.5;">West is underrepresented with only 2 stores but ₹1,619 avg order — highest in portfolio. Strong case for adding 2–3 Mumbai / Pune locations.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+    <div class="sec">Top Store Cards</div>
+  <div class="store-cards">
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">EBO Varanasi</div><div class="sc-zone-dot" style="background:var(--amber)"></div></div><div class="sc-city">Varanasi · North Zone</div><div class="sc-rev">₹30.0L</div><div class="sc-meta">1,693 orders · 4,153 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:100%;background:var(--amber)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">27.8%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹1,772</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">1,755</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">EBO TI Bhilai</div><div class="sc-zone-dot" style="background:var(--green)"></div></div><div class="sc-city">Bhilai · East Zone</div><div class="sc-rev">₹17.2L</div><div class="sc-meta">1,252 orders · 2,398 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:57.4%;background:var(--green)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">16.0%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹1,376</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">1,483</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">EBO Ghaziabad</div><div class="sc-zone-dot" style="background:var(--amber)"></div></div><div class="sc-city">Ghaziabad · North Zone</div><div class="sc-rev">₹15.0L</div><div class="sc-meta">1,102 orders · 2,142 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:50%;background:var(--amber)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">13.9%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹1,361</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">1,377</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">G Square</div><div class="sc-zone-dot" style="background:var(--amber)"></div></div><div class="sc-city">Solan · North Zone</div><div class="sc-rev">₹8.4L</div><div class="sc-meta">740 orders · 1,135 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:27.9%;background:var(--amber)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">7.8%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹1,130</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">1,406</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">Viviana Mall</div><div class="sc-zone-dot" style="background:var(--blue)"></div></div><div class="sc-city">Mumbai · West Zone</div><div class="sc-rev">₹6.4L</div><div class="sc-meta">396 orders · 821 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:21.3%;background:var(--blue)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">5.9%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹1,619</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">774</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">Acropolis Mall</div><div class="sc-zone-dot" style="background:var(--green)"></div></div><div class="sc-city">Kolkata · East Zone</div><div class="sc-rev">₹6.2L</div><div class="sc-meta">407 orders · 741 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:20.6%;background:var(--green)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">5.7%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹1,519</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">1,046</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">Avani Mall</div><div class="sc-zone-dot" style="background:var(--green)"></div></div><div class="sc-city">Kolkata · East Zone</div><div class="sc-rev">₹3.7L</div><div class="sc-meta">261 orders · 448 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:12.4%;background:var(--green)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">3.4%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹1,425</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">1,046</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+    <div class="sc-card"><div class="sc-top"><div class="sc-name">Mall of Faridabad</div><div class="sc-zone-dot" style="background:var(--amber)"></div></div><div class="sc-city">Faridabad · North Zone</div><div class="sc-rev">₹3.7L</div><div class="sc-meta">83 orders · 448 units</div><div class="sc-bar-track"><div class="sc-bar-fill" style="width:12.3%;background:var(--amber)"></div></div><div class="sc-stats"><div class="sc-stat"><div class="sc-stat-val">3.4%</div><div class="sc-stat-lbl">Share</div></div><div class="sc-stat"><div class="sc-stat-val">₹4,458</div><div class="sc-stat-lbl">Avg order</div></div><div class="sc-stat"><div class="sc-stat-val">955</div><div class="sc-stat-lbl">Stock</div></div></div></div>
+  </div>
+
+  <div class="sec">Zone Charts</div>
+  <div class="g2">
+    <div class="card"><div class="card-title">Revenue by Zone</div><div class="card-meta">North · East · West</div><div class="ch200"><canvas id="c-zone-rev"></canvas></div></div>
+    <div class="card"><div class="card-title">Zone Stock Distribution</div><div class="card-meta">Units in stock across zones</div><div class="ch200"><canvas id="c-zone-stock"></canvas></div></div>
+  </div>
+</div>
+
+<!-- ══ INVENTORY ══ -->
+<div class="page" id="page-inventory">
+  <div class="kpi-row">
+    <div class="kpi gold"><div class="kpi-label">Stock Value</div><div class="kpi-value">₹2.25Cr</div><div class="kpi-sub">Closing value · all stores</div></div>
+    <div class="kpi green"><div class="kpi-label">Units in Stock</div><div class="kpi-value">16,354</div><div class="kpi-sub">North · East · West</div></div>
+    <div class="kpi red"><div class="kpi-label">Critical SKUs</div><div class="kpi-value">12</div><div class="kpi-sub">5 units or fewer</div></div>
+    <div class="kpi blue"><div class="kpi-label">Low Stock SKUs</div><div class="kpi-value">10</div><div class="kpi-sub">6 to 15 units</div></div>
+  </div>
+
+  <div class="sec">Days of Stock — Brand-level (at Jan run-rate)</div>
+  <div class="dos-grid">
+    <div class="dos-card"><div class="dos-brand">Fraganote</div><div class="dos-days">127<span style="font-size:15px;color:var(--muted);font-weight:400"> days</span></div><div class="dos-sub">5,857 u · 46.3/day</div><div class="dos-bar"><div class="dos-fill" style="width:100%;background:var(--green)"></div></div></div>
+    <div class="dos-card"><div class="dos-brand">IKYK</div><div class="dos-days">159<span style="font-size:15px;color:var(--muted);font-weight:400"> days</span></div><div class="dos-sub">1,049 u · 6.6/day</div><div class="dos-bar"><div class="dos-fill" style="width:100%;background:var(--green)"></div></div></div>
+    <div class="dos-card"><div class="dos-brand">LA French</div><div class="dos-days">233<span style="font-size:15px;color:var(--muted);font-weight:400"> days</span></div><div class="dos-sub">3,191 u · 13.7/day</div><div class="dos-bar"><div class="dos-fill" style="width:100%;background:var(--green)"></div></div></div>
+    <div class="dos-card"><div class="dos-brand">Bla Bli Blu</div><div class="dos-days">91<span style="font-size:15px;color:var(--muted);font-weight:400"> days</span></div><div class="dos-sub">5,145 u · 56.6/day</div><div class="dos-bar"><div class="dos-fill" style="width:71.7%;background:var(--green)"></div></div></div>
+    <div class="dos-card"><div class="dos-brand">Okami</div><div class="dos-days">102<span style="font-size:15px;color:var(--muted);font-weight:400"> days</span></div><div class="dos-sub">231 u · 2.3/day</div><div class="dos-bar"><div class="dos-fill" style="width:77%;background:var(--green)"></div></div></div>
+    <div class="dos-card"><div class="dos-brand">NASO</div><div class="dos-days">57<span style="font-size:15px;color:var(--muted);font-weight:400"> days</span></div><div class="dos-sub">11 u · 0.2/day</div><div class="dos-bar"><div class="dos-fill" style="width:44.9%;background:var(--amber)"></div></div></div>
+    <div class="dos-card"><div class="dos-brand" style="color:var(--red)">BB</div><div class="dos-days" style="color:var(--red)">28<span style="font-size:15px;color:var(--red);font-weight:400"> days</span></div><div class="dos-sub">11 u · 0.4/day</div><div class="dos-bar"><div class="dos-fill" style="width:22%;background:var(--red)"></div></div></div>
+    <div class="dos-card"><div class="dos-brand">Mad Nose</div><div class="dos-days" style="color:var(--muted)">942<span style="font-size:13px;color:var(--muted2);font-weight:400"> days</span></div><div class="dos-sub">608 u · very slow</div><div class="dos-bar"><div class="dos-fill" style="width:100%;background:var(--muted2)"></div></div></div>
+  </div>
+
+  <div class="sec">Reorder Alerts</div>
+  <div class="g2 mb">
+    <div class="card">
+      <div class="card-title">Critical — 5 units or fewer · Reorder now</div>
+      <div class="srow"><span class="sname">BB Gift Set Women Online (PP)</span><span class="upill p-red">1 unit</span></div>
+      <div class="srow"><span class="sname">Explorer's Set for Women</span><span class="upill p-red">1 unit</span></div>
+      <div class="srow"><span class="sname">Explorer's Set for Unisex</span><span class="upill p-red">1 unit</span></div>
+      <div class="srow"><span class="sname">Explorer's Set for Men</span><span class="upill p-red">1 unit</span></div>
+      <div class="srow"><span class="sname">Purple Mango 30ml</span><span class="upill p-red">1 unit</span></div>
+      <div class="srow"><span class="sname">Apple Lily 50ML</span><span class="upill p-red">2 units</span></div>
+      <div class="srow"><span class="sname">Blackcurrant Lilac</span><span class="upill p-red">2 units</span></div>
+      <div class="srow"><span class="sname">Mint Rose Lemon</span><span class="upill p-red">3 units</span></div>
+      <div class="srow"><span class="sname">NASO Gift Set</span><span class="upill p-red">3 units</span></div>
+      <div class="srow"><span class="sname">Sarawak Mazzo</span><span class="upill p-red">3 units</span></div>
+      <div class="srow"><span class="sname">Noor 30ml</span><span class="upill p-red">4 units</span></div>
+      <div class="srow"><span class="sname">Italian Oud 30ml</span><span class="upill p-red">4 units</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Low Stock — 6–15 units · Reorder this week</div>
+      <div class="srow"><span class="sname">Tabbac Vinnile 30ml</span><span class="upill p-amb">6 units</span></div>
+      <div class="srow"><span class="sname">Mr. President 30ml</span><span class="upill p-amb">6 units</span></div>
+      <div class="srow"><span class="sname">Bottled Bloom EDP 50ml</span><span class="upill p-amb">7 units</span></div>
+      <div class="srow"><span class="sname">LA French Control (699)</span><span class="upill p-amb">7 units</span></div>
+      <div class="srow"><span class="sname">BB Gift Set Men Online (PP)</span><span class="upill p-amb">10 units</span></div>
+      <div class="srow"><span class="sname">Discovery Kit Set of 8</span><span class="upill p-amb">11 units</span></div>
+      <div class="srow"><span class="sname">BBB Game Changer Set 7ML×6</span><span class="upill p-amb">11 units</span></div>
+      <div class="srow"><span class="sname">Discovery Set of 4 (His &amp; Her)</span><span class="upill p-amb">11 units</span></div>
+      <div class="srow"><span class="sname">LA French Cuddle 30ml</span><span class="upill p-amb">12 units</span></div>
+      <div class="srow"><span class="sname">LA French Date Out 30ml</span><span class="upill p-amb">12 units</span></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card"><div class="card-title">Stock by Brand (Units)</div><div class="card-meta">Closing stock · all stores</div><div style="position:relative;height:300px;"><canvas id="c-inv-brand"></canvas></div></div>
+    <div class="card">
+      <div class="card-title">Data Integrity Flags</div>
+      <div class="card-meta">Issues requiring investigation</div>
+      <table class="tbl">
+        <thead><tr><th>Issue</th><th class="tr">Count</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Negative stock (physically impossible)</td><td class="num tr">1</td><td><span class="fa-r">Fix Now</span></td></tr>
+          <tr><td>Manual adjustments — no reason logged</td><td class="num tr">137</td><td><span class="fa-a">Review</span></td></tr>
+          <tr><td>Products sold but missing from inventory</td><td class="num tr">36</td><td><span class="fa-a">Investigate</span></td></tr>
+          <tr><td>Inventory items with zero sales</td><td class="num tr">17</td><td><span class="fa-b">Monitor</span></td></tr>
+          <tr><td>Closing stock ≠ formula calculation</td><td class="num tr">142</td><td><span class="fa-a">Review</span></td></tr>
+        </tbody>
+      </table>
+      <div class="alert"><strong>La French NORTH — 100ML Happiness:</strong> closing stock of −1. Physically impossible. Investigate before relying on La French North numbers.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SIGNALS ══ -->
+<div class="page" id="page-signals">
+  <div class="sec">Momentum Stat Widgets</div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Growth Streak</div><div class="stat-big">3<span class="stat-unit">months</span></div><div class="stat-desc">Revenue has risen every month <strong>Nov → Dec → Jan</strong> consecutively. Oct dipped vs Sep, making this the longest unbroken run of the year. Business is in a strong momentum phase.</div></div>
+    <div class="stat-card"><div class="stat-label">FY26 ARR · Perfume Channel</div><div class="stat-big">₹3.6<span class="stat-unit">Cr</span></div><div class="stat-desc">At <span class="stat-accent">Jan's ₹30.5L × 12</span> run-rate. If growth continues, FY26 could reach <strong>₹4.5Cr+</strong>. This is the most important number for the upcoming raise.</div></div>
+    <div class="stat-card"><div class="stat-label">EBO Revenue Concentration</div><div class="stat-big">58<span class="stat-unit">%</span></div><div class="stat-desc"><span class="stat-accent">3 EBO stores</span> generate 58% of all revenue. Strong EBO model validation — but losing any one store would materially impact the business.</div></div>
+    <div class="stat-card"><div class="stat-label">Lunaer Signal</div><div class="stat-big" style="color:var(--red)">₹0<span class="stat-unit"> Jan</span></div><div class="stat-desc">Lunaer peaked at <span class="stat-accent">₹2.08L in Jun</span> and recorded <strong>zero sales in Dec and Jan</strong>. Brand has stalled completely. Review: pricing, placement, or exit decision.</div></div>
+    <div class="stat-card"><div class="stat-label">IKYK Ramp Speed</div><div class="stat-big">3<span class="stat-unit">months</span></div><div class="stat-desc">IKYK went from <strong>₹0 → ₹2.01L/month</strong> in just 3 months (Nov–Jan). Fastest brand launch ramp in the entire portfolio.</div></div>
+    <div class="stat-card"><div class="stat-label">BB Stockout Countdown</div><div class="stat-big" style="color:var(--red)">28<span class="stat-unit">days</span></div><div class="stat-desc">BB has <span class="stat-accent">11 units</span> at 0.4 units/day. Revenue risk is live. Restock decision must happen this week — not next month.</div></div>
+  </div>
+
+  <div class="sec">Revenue Milestone Tracker</div>
+  <div class="card mb">
+    <div class="card-title" style="margin-bottom:4px">Revenue Milestones — FY2025–26</div>
+    <div class="card-meta" style="margin-bottom:18px">Progress against key targets · Based on ₹1.08Cr achieved in 10 months</div>
+
+    <div class="goal-label">₹1 Crore Milestone</div>
+    <div class="goal-row"><div class="goal-name">₹1,07,81,740 achieved vs ₹1,00,00,000 target</div><div class="goal-pct" style="color:var(--green)">107.8% ✓</div></div>
+    <div class="goal-track"><div class="goal-fill" style="width:100%;background:var(--green)"></div></div>
+
+    <div class="goal-label">₹2 Crore Milestone</div>
+    <div class="goal-row"><div class="goal-name">₹1,07,81,740 achieved vs ₹2,00,00,000 target</div><div class="goal-pct" style="color:var(--amber)">53.9%</div></div>
+    <div class="goal-track"><div class="goal-fill" style="width:53.9%;background:var(--amber)"></div></div>
+
+    <div class="goal-label">₹5 Crore ARR — Perfume Channel Target <span style="font-size:10px;color:var(--muted)">(Group ARR target: ₹6Cr across all Mink formats)</span></div>
+    <div class="goal-row"><div class="goal-name">Annualised ₹3.6Cr of ₹5Cr perfume target</div><div class="goal-pct" style="color:var(--blue)">72%</div></div>
+    <div class="goal-track"><div class="goal-fill" style="width:72%;background:var(--blue)"></div></div>
+
+    <div class="goal-milestones">
+      <span class="milestone m-done">✓ ₹25L</span>
+      <span class="milestone m-done">✓ ₹50L</span>
+      <span class="milestone m-done">✓ ₹1Cr</span>
+      <span class="milestone m-next">→ ₹2Cr next</span>
+      <span class="milestone m-far">₹5Cr ARR goal</span>
+      <span class="milestone m-far">₹10Cr scale target</span>
+    </div>
+  </div>
+
+  <div class="sec">Brand Comparison — Revenue vs Units vs Stock</div>
+  <div class="card mb">
+    <div class="card-title">All Brands — Revenue vs Units Sold</div>
+    <div class="card-meta">Revenue (₹L) vs units sold · Actual numbers · hover for detail</div>
+    <div class="ch320"><canvas id="c-brandcompare"></canvas></div>
+  </div>
+</div>
+
+<script>
+function show(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');el.classList.add('active');}
+
+Chart.defaults.font.family='Jost';
+
+// ── CONSTANTS ────────────────────────────────────────────────
+const GRID='rgba(0,0,0,0.05)';
+const TK={color:'#9e9890',font:{size:10}};
+const AMBER='#b86e00',GREEN='#2d6a4f',BLUE='#1a4f72',RED='#e8354a';
+const BC=[AMBER,'#1a1a1a',GREEN,BLUE,'#8b4513','#6a3070','#c0392b','#888','#4a8a6a','#a0a0a0'];
+const months=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan'];
+const mRev=[0.05,3.60,7.12,5.75,4.97,11.83,8.72,12.67,22.58,30.53];
+const mOrd=[6,314,490,375,333,661,618,888,1514,1967];
+const mAOV=[866,1147,1454,1532,1492,1789,1411,1427,1491,1552];
+const frag=[0,0,0.54,2.05,2.56,4.28,4.36,6.44,10.2,14.4];
+const bbb=[0,0,0,0,0,3.17,2.78,3.24,7.71,10.68];
+const laFr=[0,0.24,1.37,1.11,0.68,0.98,0.65,1.43,1.81,1.83];
+const oth=months.map((_,i)=>Math.max(0,parseFloat((mRev[i]-frag[i]-bbb[i]-laFr[i]).toFixed(2))));
+
+// ── WATERFALL ────────────────────────────────────────────────
+const base2=[0,0.05,3.60,5.75,4.97,4.97,8.72,8.72,12.67,22.58];
+const gain2=[0.05,3.55,3.52,1.37,0.78,6.86,3.11,3.95,9.91,7.95];
+const changes=[null,3.55,3.52,-1.37,-0.78,6.86,-3.11,3.95,9.91,7.95];
+const wfColors=months.map((_,i)=>{
+  if(i>=8) return AMBER;
+  if(changes[i]===null||changes[i]>=0) return BLUE;
+  return RED;
+});
+Chart.register({id:'wf-labels',afterDraw:function(chart){
+  if(chart.canvas.id!=='c-waterfall') return;
+  var ctx=chart.ctx;
+  chart.data.datasets[1].data.forEach(function(val,i){
+    var meta=chart.getDatasetMeta(1);
+    var bar=meta.data[i];
+    if(!bar) return;
+    var ch=changes[i];
+    if(ch===null) return;
+    var label=(ch>=0?'+':'-')+Math.abs(ch)+'L';
+    ctx.save();
+    ctx.font='600 10px Jost,sans-serif';
+    ctx.fillStyle=ch>=0?GREEN:RED;
+    ctx.textAlign='center';
+    ctx.fillText(label,bar.x,bar.y-8);
+    ctx.restore();
+  });
+}});
+new Chart(document.getElementById('c-waterfall'),{type:'bar',data:{labels:months,datasets:[
+  {label:'Base',data:base2,backgroundColor:'transparent',stack:'s'},
+  {label:'Revenue',data:gain2,backgroundColor:wfColors,borderRadius:{topLeft:4,topRight:4},stack:'s',barThickness:42}
+]},options:{responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){
+    if(c.datasetIndex!==1) return null;
+    var actual=[0.05,3.60,7.12,5.75,4.97,11.83,8.72,12.67,22.58,30.53];
+    var ch=changes[c.dataIndex];
+    var chStr=ch===null?'':(ch>=0?' +'+ch+'L':' -'+Math.abs(ch)+'L');
+    return 'Total: '+actual[c.dataIndex]+'L'+chStr;
+  },filter:function(i){return i.datasetIndex===1;}}}},
+  scales:{x:{grid:{display:false},ticks:TK,stacked:true},y:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return v+'L';}},stacked:true,beginAtZero:true}}
+}});
+
+// ── BRAND DONUT ──────────────────────────────────────────────
+new Chart(document.getElementById('c-brand-donut'),{type:'doughnut',data:{
+  labels:['Fraganote','Bla Bli Blu','LA French','Okami','BB','Lunaer','IKYK','Others'],
+  datasets:[{data:[44.83,27.59,10.10,7.92,7.16,4.14,4.14,2.00],backgroundColor:BC,borderWidth:2,borderColor:'#fff',hoverOffset:6}]
+},options:{responsive:true,maintainAspectRatio:false,plugins:{
+  legend:{position:'right',labels:{font:{family:'Jost',size:10},color:'#4a4540',padding:8,boxWidth:10}},
+  tooltip:{callbacks:{label:function(c){return ' '+c.parsed+'L ('+(c.parsed/107.82*100).toFixed(1)+'%)';} }}
+}}});
+
+// ── AOV LINE ─────────────────────────────────────────────────
+new Chart(document.getElementById('c-aov'),{type:'line',data:{labels:months,datasets:[{
+  label:'AOV',data:mAOV,borderColor:BLUE,backgroundColor:'rgba(26,79,114,0.08)',fill:true,tension:0.4,borderWidth:2.5,pointBackgroundColor:BLUE,pointRadius:4
+}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+  tooltip:{callbacks:{label:function(c){return ' '+c.parsed.y.toLocaleString();}}}},
+  scales:{x:{grid:{display:false},ticks:TK},y:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return v.toLocaleString();}}}}}});
+
+// ── BRAND TREND (Oct-Jan grouped) ────────────────────────────
+var m4=['Oct','Nov','Dec','Jan'];
+var brandColors=[AMBER,GREEN,BLUE,'#7a5200','#888',RED];
+var brandNames=['Fraganote','Bla Bli Blu','IKYK','LA French','Okami','BB'];
+var brandData=[[4.36,6.44,10.2,14.4],[2.78,3.24,7.71,10.68],[0.38,0.82,0.71,1.34],[0.65,1.43,1.81,1.83],[0.55,0.49,0.95,0.74],[0.48,0.62,0.98,0.88]];
+new Chart(document.getElementById('c-brand-trend'),{type:'bar',data:{labels:m4,datasets:brandNames.map(function(name,i){return{label:name,data:brandData[i],backgroundColor:brandColors[i],borderRadius:3,barPercentage:0.85};})},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Jost',size:10},boxWidth:10,padding:10}}},scales:{x:{grid:{display:false},ticks:TK},y:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return 'Rs'+v+'L';}}}}}});
+
+// ── TOP 12 PRODUCTS ───────────────────────────────────────────
+var pLabels=['Persian Oud 50ML','Sinful Rose 50ML','Baked Vanilla 50ML','BBB Old Money 100ML','Beach Bum 50ML','Saffron Oud 50ML','Pink Pepper 50ML','Oud Assam 50ML','Mango Tango 50ML','Noir Intense 50ML','Rose Petal 30ML','Apple Lily 50ML'];
+var pRevs=[4.21,3.90,3.73,3.63,3.17,3.06,2.81,2.75,2.72,2.62,2.46,1.94];
+var pUnits=[421,392,373,596,320,482,461,274,434,414,243,423];
+new Chart(document.getElementById('c-prodcompare'),{type:'bar',data:{labels:pLabels,datasets:[{label:'Revenue (L)',data:pRevs,backgroundColor:BLUE,borderRadius:3,barThickness:16}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' Rs'+c.parsed.x+'L | '+pUnits[c.dataIndex]+' units';}}}},scales:{x:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return 'Rs'+v+'L';}}},y:{grid:{display:false},ticks:{color:'#4a4540',font:{size:10}}}}}});
+
+// ── STACKED BRAND×MONTH ───────────────────────────────────────
+new Chart(document.getElementById('c-stacked'),{type:'bar',data:{labels:months,datasets:[
+  {label:'Fraganote',data:frag,backgroundColor:AMBER,stack:'s',borderRadius:2},
+  {label:'Bla Bli Blu',data:bbb,backgroundColor:GREEN,stack:'s',borderRadius:2},
+  {label:'LA French',data:laFr,backgroundColor:BLUE,stack:'s',borderRadius:2},
+  {label:'Others',data:oth,backgroundColor:'#aaa',stack:'s',borderRadius:2}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Jost',size:10},boxWidth:10,padding:10}}},scales:{x:{grid:{display:false},ticks:TK,stacked:true},y:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return 'Rs'+v+'L';}},stacked:true}}}});
+
+// ── DUAL AXIS ─────────────────────────────────────────────────
+new Chart(document.getElementById('c-dual'),{type:'bar',data:{labels:months,datasets:[
+  {type:'bar',label:'Orders',data:mOrd,backgroundColor:'rgba(26,79,114,0.2)',borderColor:BLUE,borderWidth:1,borderRadius:3,yAxisID:'y'},
+  {type:'line',label:'Revenue (L)',data:mRev,borderColor:AMBER,backgroundColor:'transparent',borderWidth:2.5,pointBackgroundColor:AMBER,pointRadius:3,tension:0.4,yAxisID:'y2'}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Jost',size:10},boxWidth:10,padding:10}}},scales:{x:{grid:{display:false},ticks:TK},y:{grid:{color:GRID},ticks:TK,position:'left'},y2:{grid:{display:false},ticks:{color:'#9e9890',callback:function(v){return 'Rs'+v+'L';}},position:'right'}}}});
+
+// ── TEAM / STORES ─────────────────────────────────────────────
+new Chart(document.getElementById('c-team'),{type:'bar',data:{labels:['EBO Varanasi','EBO Bhilai','EBO Ghaziabad','G Sq Solan','Viviana Mumbai','Acropolis Kolkata'],datasets:[{label:'Revenue (L)',data:[30.0,17.2,15.0,8.4,6.4,6.2],backgroundColor:[AMBER,GREEN,BLUE,GREEN,BLUE,GREEN],borderRadius:4,barThickness:22}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' Rs'+c.parsed.x+'L';}}}},scales:{x:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return 'Rs'+v+'L';}}},y:{grid:{display:false},ticks:{color:'#4a4540',font:{size:11}}}}}});
+
+// ── TOP 10 PRODUCTS (Sales tab) ───────────────────────────────
+new Chart(document.getElementById('c-prod-rev'),{type:'bar',data:{labels:['Persian Oud 50ML','Sinful Rose 50ML','Baked Vanilla 50ML','BBB Old Money 100ML','Beach Bum 50ML','Saffron Oud 50ML','Pink Pepper 50ML','Oud Assam 50ML','Mango Tango 50ML','Noir Intense 50ML'],datasets:[{data:[4.21,3.90,3.73,3.63,3.17,3.06,2.81,2.75,2.72,2.62],backgroundColor:BLUE,borderRadius:3,barThickness:18}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' Rs'+c.parsed.x+'L';}}}},scales:{x:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return 'Rs'+v+'L';}}},y:{grid:{display:false},ticks:{color:'#4a4540',font:{size:10}}}}}});
+
+// ── ZONE DONUTS ───────────────────────────────────────────────
+new Chart(document.getElementById('c-zone-rev'),{type:'doughnut',data:{labels:['North Rs63.4L','East Rs29.6L','West Rs8.7L'],datasets:[{data:[63.4,29.6,8.7],backgroundColor:[AMBER,GREEN,BLUE],borderWidth:2,borderColor:'#fff',hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Jost',size:10},padding:12,boxWidth:10}},tooltip:{callbacks:{label:function(c){return ' Rs'+c.parsed+'L ('+(c.parsed/107.82*100).toFixed(0)+'%)';}}}}}});
+new Chart(document.getElementById('c-zone-stock'),{type:'doughnut',data:{labels:['North 10605u','East 4587u','West 1162u'],datasets:[{data:[10605,4587,1162],backgroundColor:[AMBER,GREEN,BLUE],borderWidth:2,borderColor:'#fff',hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Jost',size:10},padding:12,boxWidth:10}},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.toLocaleString()+' units';}}}}}});
+
+// ── INVENTORY BAR ─────────────────────────────────────────────
+new Chart(document.getElementById('c-inv-brand'),{type:'bar',data:{labels:['Fraganote','Bla Bli Blu','LA French','IKYK','Mad Nose','Aureia','Okami','BB','NASO'],datasets:[{label:'Units',data:[5857,5145,3191,1049,608,251,231,11,11],backgroundColor:[GREEN,GREEN,BLUE,BLUE,'#aaa','#aaa',AMBER,RED,AMBER],borderRadius:3,barThickness:18}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return ' '+c.parsed.x.toLocaleString()+' units';}}}},scales:{x:{grid:{color:GRID},ticks:{color:'#9e9890'}},y:{grid:{display:false},ticks:{color:'#4a4540',font:{size:11}}}}}});
+
+// ── BRAND COMPARE (Signals) ───────────────────────────────────
+var bNames=['Fraganote','Bla Bli Blu','LA French','Okami','BB','Lunaer','IKYK','Mad Nose','NASO','Aureia'];
+var bRevs=[44.83,27.59,10.10,7.92,7.16,4.14,4.14,1.42,0.27,0.25];
+var bUnits=[4484,4617,2343,838,1356,483,423,97,6,10];
+new Chart(document.getElementById('c-brandcompare'),{type:'bar',data:{labels:bNames,datasets:[
+  {label:'Revenue (L)',data:bRevs,backgroundColor:AMBER,borderRadius:3,yAxisID:'y'},
+  {label:'Units Sold',data:bUnits,backgroundColor:'rgba(26,79,114,0.25)',borderColor:BLUE,borderWidth:1,borderRadius:3,yAxisID:'y2'}
+]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Jost',size:10},boxWidth:10,padding:10}}},scales:{x:{grid:{display:false},ticks:TK},y:{grid:{color:GRID},ticks:{color:'#9e9890',callback:function(v){return 'Rs'+v+'L';}},position:'left'},y2:{grid:{display:false},ticks:{color:BLUE},position:'right'}}}});
+</script>
+
+</body>
+</html>
